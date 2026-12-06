@@ -674,7 +674,7 @@ async function send(){
     S.to='s';
   }
   let upl=null; $('#receipt').hidden=true;
-  if(mode==='p'&&GAS_READY()){ $('#b-send').disabled=true; try{upl=await uploadToSchool()}finally{$('#b-send').disabled=false} showReceipt(upl,false); note(''); }
+  if(mode==='p'&&GAS_READY()){ $('#b-send').disabled=true; try{upl=await uploadToSchool()}finally{$('#b-send').disabled=false} showReceipt(upl,false); note(''); if(upl&&upl.stage==='locked')return; }
   note('جارٍ تجهيز الرسالة والتحقق من محتواها…');
   let tok,back; try{tok=await enc(S); back=await dec(tok)}catch(e){note('تعذّر تجهيز الرابط. حدّثي الصفحة وحاولي مرة أخرى.','err');return}
   const J=JSON.stringify;
@@ -777,16 +777,23 @@ async function postGas(payload){
   clearTimeout(to);
   let txt=''; try{txt=await res.text()}catch(e){return {ok:false,stage:'read',error:'لم يصل ردّ قابل للقراءة من الخدمة'}}
   let j; try{j=JSON.parse(txt)}catch(e){return {ok:false,stage:'parse',error:'ردّ غير متوقع من الخدمة. غالباً النشر غير مضبوط أو الكود غير مطابق'}}
+  if(j&&j.error==='link_locked')return {ok:false,stage:'locked',error:'هذا النموذج أُرسل مسبقاً والرابط مغلق. إذا أردتم تعديله فتواصلوا مع المدرسة'};
+  if(j&&j.error==='link_not_found')return {ok:false,stage:'locked',error:'رابط النموذج لم يعد صالحاً. اطلبوا من المدرسة رابطاً جديداً'};
   if(!j||j.ok!==true)return {ok:false,stage:'server',error:(j&&j.error)?('رفضت الخدمة الطلب: '+j.error):'رفضت الخدمة الطلب'};
   return j;
 }
-function linkProblem(msg){
-  let b=document.getElementById('linkerr');
-  if(!b){b=document.createElement('div');b.id='linkerr';b.setAttribute('role','alert');
-    b.style.cssText='position:sticky;top:0;z-index:50;margin:0;padding:14px 16px;background:#faedc9;color:#5a3d00;border-bottom:3px solid #c98a00;font-weight:700;line-height:1.7;text-align:right';
-    document.body.insertBefore(b,document.body.firstChild)}
-  b.textContent=msg;
+function linkProblem(msg,title,retry){
+  const old=document.getElementById('linkerr'); if(old)old.remove();
+  const b=document.createElement('div'); b.id='linkerr'; b.setAttribute('role','alert');
+  b.style.cssText='position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#e8eeed);color:var(--fg,#16302d);direction:rtl;text-align:center;font-family:var(--font-body,system-ui,sans-serif);overflow:auto';
+  const c=document.createElement('div'); c.style.cssText='max-width:440px;background:var(--surface,#f8fbfa);border:2px solid var(--line,#c3d1cf);border-radius:14px;padding:28px 22px;line-height:1.9';
+  const h=document.createElement('h2'); h.textContent=title||'تعذّر فتح النموذج'; h.style.cssText='margin:0 0 10px;font-size:1.25rem';
+  const p=document.createElement('p'); p.textContent=msg; p.style.margin='0';
+  c.append(h,p);
+  if(retry){const r=document.createElement('button'); r.type='button'; r.textContent='إعادة المحاولة'; r.style.cssText='margin-top:16px;padding:10px 20px;border-radius:10px;border:0;background:var(--accent,#0e6b61);color:var(--accent-fg,#fff);font:inherit;font-weight:700;cursor:pointer'; r.onclick=()=>location.reload(); c.append(r)}
+  b.append(c); document.body.append(b);
 }
+let CUR_LINK='';
 const SHORT_RE=/#k([a-z2-9]{12})(?![a-z0-9])/;
 const shortFrom=t=>{const m=String(t||'').match(SHORT_RE);return m?m[1]:''};
 async function gasGet(id){
@@ -805,9 +812,14 @@ async function shorten(tok){
 async function loadShort(id,quiet){
   if(!quiet)note('جارٍ فتح النموذج…');
   const j=await gasGet(id);
-  if(j&&j.ok===true&&typeof j.data==='string'&&j.data){ return loadToken(j.data,quiet) }
-  const m1=j&&j.error==='not_found'?'هذا الرابط غير موجود أو غير صحيح. اطلبوا من المدرسة إعادة إرساله.':'تعذّر فتح النموذج الآن. تأكدوا من الإنترنت وأعيدوا المحاولة، أو اطلبوا من المدرسة إرسال الرابط من جديد.';
-  note(m1,'err'); linkProblem(m1);
+  if(j&&j.ok===true&&j.locked===true){
+    note('','');
+    linkProblem('استلمت المدرسة نموذج هذه الطالبة، والرابط أُغلق ولا يقبل إرسالاً آخر. إذا احتجتم إلى تعديل شيء فتواصلوا مع المدرسة.','تم إرسال هذا النموذج');
+    return false;
+  }
+  if(j&&j.ok===true&&typeof j.data==='string'&&j.data){ const ok=await loadToken(j.data,quiet); if(ok)CUR_LINK=id; return ok }
+  const nf=!!(j&&j.error==='not_found');
+  linkProblem(nf?'هذا الرابط غير موجود أو غير صحيح. اطلبوا من المدرسة إعادة إرساله.':'تعذّر فتح النموذج الآن. تأكدوا من الإنترنت ثم أعيدوا المحاولة، أو اطلبوا من المدرسة إرسال الرابط من جديد.',nf?'الرابط غير صحيح':'تعذّر الاتصال',!nf);
   return false;
 }
 async function uploadToSchool(){
@@ -816,14 +828,14 @@ async function uploadToSchool(){
   let blob; try{blob=await makePdfBlob()}catch(e){return {ok:false,stage:'pdf',error:'تعذّر إنشاء ملف PDF'}}
   note('جارٍ إرسال النموذج إلى المدرسة…');
   const idx=procRows();
-  const payload={action:'submit',token:GAS_TOKEN,formId:await sha(JSON.stringify(pack(S))),
+  const payload={action:'submit',token:GAS_TOKEN,linkId:CUR_LINK||'',formId:await sha(JSON.stringify(pack(S))),
     studentName:S.n.trim(),grade:S.g.trim(),stage:S.st.trim(),school:S.s,region:S.r,
     rows:idx.map(i=>({days:DAYS[i],procedure:rowText(i),dateHijri:hijri(S.rows[i].d),studentSigned:S.rows[i].sg.length>0,parentSigned:S.rows[i].pg.length>0,parentSignedOn:hijri(S.rows[i].pd)})),
     absenceDates:idx.map(i=>DAYS[i]+': '+(hijri(S.rows[i].d)||'—')).join(' | '),
     parentNotes:S.nt.trim(),clientTime:new Date().toISOString(),receivedHijri:hijri(todayISO()),
     filename:'نموذج غياب - '+(S.n.trim()||'طالبة')+'.pdf',size:blob.size,pdfBase64:await b2b64(blob)};
   const r=await postGas(payload);
-  if(r.ok&&(!r.fileUrl||!r.row||r.size!==blob.size))return {ok:false,stage:'verify',error:'ردّ الخدمة لا يؤكد حفظ الملف كاملاً'};
+  if(r.ok&&(!r.fileUrl||!r.row||(!r.duplicate&&r.size!==blob.size)))return {ok:false,stage:'verify',error:'ردّ الخدمة لا يؤكد حفظ الملف كاملاً'};
   return r;
 }
 function showReceipt(r,school){
@@ -832,10 +844,11 @@ function showReceipt(r,school){
   if(r.ok){
     add('b',school?'✓ نجح اختبار الربط: حُفظ الملف في المجلد الخاص وسُجّل في الجدول':'✓ وصل النموذج إلى المدرسة');
     add('span','رقم الاستلام: '+r.row+(r.duplicate?' (وصل سابقاً ولم يُكرَّر)':'')+(r.receivedAt?' · وقت الاستلام: '+r.receivedAt:''));
+    if(!school&&CUR_LINK)add('span','أُغلق الرابط بعد الإرسال، ولا حاجة لإرساله مرة أخرى.');
     if(school&&/^https:\/\/(drive|docs)\.google\.com\//.test(r.fileUrl||'')){const a=add('a','فتح الملف في Drive (يفتح لحسابك فقط)');a.href=r.fileUrl;a.target='_blank';a.rel='noopener noreferrer'}
   } else {
     add('b',school?'✗ فشل اختبار الربط':'✗ لم يصل النموذج إلى المدرسة تلقائياً');
-    add('span','السبب: '+(r.error||'غير معروف')+(school?'':'. أرسلوا الرسالة عبر واتساب بالأسفل.'));
+    add('span','السبب: '+(r.error||'غير معروف')+(school||r.stage==='locked'?'':'. أرسلوا الرسالة عبر واتساب بالأسفل.'));
   }
   box.scrollIntoView({block:'center',behavior:'smooth'});
 }
@@ -858,7 +871,7 @@ else showPdfBtns({save:async({filename,data})=>{const u=URL.createObjectURL(data
 (async()=>{
   const k0=shortFrom(location.hash); if(k0){ await loadShort(k0); return }
   const t=tokenFrom('#'+location.hash.slice(1));
-  if(t){ if(await loadToken(t,true)) return; linkProblem('رابط النموذج غير مكتمل، فلم يُفتح النموذج. اطلبوا من المدرسة إعادة إرسال الرابط (قد يكون قُطع عند النسخ أو الإرسال).') }
+  if(t){ if(await loadToken(t,true)) return; linkProblem('فلم يُفتح النموذج. اطلبوا من المدرسة إعادة إرسال الرابط (قد يكون قُطع عند النسخ أو الإرسال).','رابط النموذج غير مكتمل') }
   const d=ls.get('abs-draft2'); if(d){try{const o=JSON.parse(d); if(o&&Array.isArray(o.rows)&&o.rows.length===3){S=Object.assign(blank(),o); S.rows.forEach(r=>{r.o=(r.o|0)&7}); if(!Array.isArray(S.ot)||S.ot.length!==3)S.ot=DEF_OPTS.slice(); S.nt=S.nt||''; migrate(S)}}catch(e){}}
   mode='s'; applyMode();
 })();
