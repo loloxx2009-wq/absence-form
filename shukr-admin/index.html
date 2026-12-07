@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إصدار شهادات الشكر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one centered column, a names box on top and one row per student below */
+  --plum:#5a2a6e;--plum-d:#3a1750;--gold:#c79d45;--gold-l:#f3de9c;--lilac:#efe2f6;--ink:#3a2347;
+  --display:'Reem Kufi',Tahoma,sans-serif;--body:'Tajawal','Noto Naskh Arabic','Geeza Pro',Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 20% 0%,#f8eefc,#e6d3f0 70%);color:var(--ink);font-family:var(--body);color-scheme:light}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+header{background:linear-gradient(#7a3b92,#4b1f60);color:#fff3c9;border-radius:20px;padding:20px;border:3px solid var(--gold-l);box-shadow:0 0 0 3px var(--plum-d),0 8px 22px rgba(58,23,80,.3)}
+header p{margin:0;font-size:13.5px;color:#e8d6f2}
+header h1{margin:4px 0 0;font-family:var(--display);font-size:clamp(24px,6.5vw,32px);line-height:1.4;font-weight:700;text-shadow:0 0 14px rgba(243,222,156,.5)}
+.card{background:#fff;border:1px solid #dcc7e6;border-radius:20px;padding:18px;box-shadow:0 6px 24px rgba(90,42,110,.1)}
+.card h2{margin:0 0 4px;font-size:17px;color:var(--plum-d);font-weight:800}
+.card .sub{margin:0 0 12px;font-size:14px;line-height:1.7;color:#5b4668}
+#names{width:100%;min-height:120px;font:inherit;font-size:18px;line-height:1.8;padding:12px 14px;border:2px solid #cfb4de;border-radius:14px;background:#fffdfb;color:var(--ink);resize:vertical}
+#names:focus{outline:3px solid var(--gold-l);border-color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #eadaf1}
+.row:first-child{border-top:0}
+.row .n{flex:1 1 180px;font-family:var(--display);font-weight:700;font-size:19px;color:var(--plum);overflow-wrap:anywhere}
+.row .b{display:flex;gap:8px;flex:0 1 auto;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:14.5px;border:2px solid var(--plum);background:#fff;color:var(--plum);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:#f6ecfa}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.wa{background:#1f8f4e;border-color:#176f3c;color:#fff}
+.btn.wa:hover{background:#197a43}
+.empty{margin:0;padding:6px 0;color:#7d6a8a;font-size:14.5px}
+#last{width:100%;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;padding:9px 10px;border:1px dashed #cfb4de;border-radius:10px;background:#faf5fc;color:#4a3556;display:none}
+#status{margin:10px 0 0;min-height:1.4em;font-size:14px;color:var(--plum-d);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p>ابتدائية الأبناء الخامسة للطفولة المبكرة</p>
+    <h1>إصدار شهادات الشكر والتقدير</h1>
+  </header>
+
+  <section class="card">
+    <h2>أسماء الطالبات</h2>
+    <p class="sub">اكتبي اسم طالبة واحدة في كل سطر. سيصل ولي الأمر أو ولية الأمر إلى شهادة باسم الطالبة تفتح بالنجوم.</p>
+    <label for="names" class="sub" style="display:block;margin-bottom:6px;font-weight:700;color:var(--plum-d)">الأسماء</label>
+    <textarea id="names" placeholder="مثال:&#10;سارة محمد الغامدي&#10;لمى عبدالله القحطاني" autocomplete="off"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>روابط الشهادات</h2>
+    <p class="sub">لكل طالبة رابط خاص. افتحي أي رابط أولًا لتري الشهادة كما ستصل.</p>
+    <div id="list"><p class="empty">اكتبي اسمًا في الأعلى لتظهر الروابط هنا.</p></div>
+    <input id="last" type="text" readonly aria-label="الرابط">
+    <p id="status" role="status"></p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var CERT='https://loloxx2009-wq.github.io/absence-form/shukr/';
+  var $=function(s){return document.querySelector(s)};
+  var ta=$('#names'),list=$('#list'),st=$('#status'),last=$('#last');
+  function toHex(s){return Array.from(new TextEncoder().encode(s)).map(function(b){return b.toString(16).padStart(2,'0')}).join('')}
+  function linkFor(n){return CERT+'#s-'+toHex(n)}
+  function say(t){st.textContent=t}
+  function copy(l){
+    var ok=function(){last.style.display='none';say('تم نسخ الرابط.')};
+    var fail=function(){last.value=l;last.style.display='block';last.focus();last.select();say('حددنا الرابط لك، انسخيه منه مباشرة.')};
+    try{navigator.clipboard.writeText(l).then(ok,fail)}catch(e){fail()}
+  }
+  function draw(){
+    var names=ta.value.split('\n').map(function(x){return x.trim()}).filter(Boolean).slice(0,150);
+    try{localStorage.setItem('shahada-names',ta.value)}catch(e){}
+    list.textContent='';
+    if(!names.length){var p=document.createElement('p');p.className='empty';p.textContent='اكتبي اسمًا في الأعلى لتظهر الروابط هنا.';list.appendChild(p);return}
+    names.forEach(function(n){
+      var l=linkFor(n);
+      var r=document.createElement('div');r.className='row';
+      var t=document.createElement('span');t.className='n';t.textContent=n;
+      var b=document.createElement('div');b.className='b';
+      var c=document.createElement('button');c.type='button';c.className='btn';c.textContent='نسخ الرابط';c.addEventListener('click',function(){copy(l)});
+      var w=document.createElement('a');w.className='btn wa';w.target='_blank';w.rel='noopener';w.textContent='واتساب';
+      w.href='https://wa.me/?text='+encodeURIComponent('شهادة شكر وتقدير لكم من ابتدائية الأبناء الخامسة للطفولة المبكرة. تفضلوا بفتح الرابط:\n'+l);
+      var o=document.createElement('a');o.className='btn';o.target='_blank';o.rel='noopener';o.textContent='فتح الشهادة';o.href=l;
+      b.appendChild(c);b.appendChild(w);b.appendChild(o);r.appendChild(t);r.appendChild(b);list.appendChild(r);
+    });
+    say('');
+  }
+  try{var v=localStorage.getItem('shahada-names');if(v)ta.value=v}catch(e){}
+  ta.addEventListener('input',draw);
+  draw();
+})();
+</script>
+</body>
+</html>
