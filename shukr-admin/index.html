@@ -65,11 +65,13 @@ header h1{margin:4px 0 0;font-family:var(--display);font-size:clamp(24px,6.5vw,3
 
 <script>
 (function(){
-  var CERT='https://loloxx2009-wq.github.io/absence-form/shukr/';
+  var CERT='https://loloxx2009-wq.github.io/absence-form/sh/';
   var $=function(s){return document.querySelector(s)};
   var ta=$('#names'),list=$('#list'),st=$('#status'),last=$('#last');
   function toHex(s){return Array.from(new TextEncoder().encode(s)).map(function(b){return b.toString(16).padStart(2,'0')}).join('')}
-  function linkFor(n){return CERT+'#s-'+toHex(n)}
+  var AL='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',TBL=' '+Array.from({length:42},function(_,i){return String.fromCharCode(0x621+i)}).join('')+'0123456789-.';
+  function enc(n){var o='a';for(var ch of n){var i=TBL.indexOf(ch);if(i<0)return 'x'+toHex(n);o+=AL.charAt(i)}return o}
+  function linkFor(n){return CERT+'#'+enc(n)}
   function say(t){st.textContent=t}
   function copy(l){
     var ok=function(){last.style.display='none';say('تم نسخ الرابط.')};
@@ -77,7 +79,7 @@ header h1{margin:4px 0 0;font-family:var(--display);font-size:clamp(24px,6.5vw,3
     try{navigator.clipboard.writeText(l).then(ok,fail)}catch(e){fail()}
   }
   function draw(){
-    var names=ta.value.split('\n').map(function(x){return x.trim()}).filter(Boolean).slice(0,150);
+    var names=ta.value.split('\n').map(function(x){return x.trim().replace(/\s+/g,' ')}).filter(Boolean).slice(0,150);
     try{localStorage.setItem('shahada-names',ta.value)}catch(e){}
     list.textContent='';
     if(!names.length){var p=document.createElement('p');p.className='empty';p.textContent='اكتبي اسمًا في الأعلى لتظهر الروابط هنا.';list.appendChild(p);return}

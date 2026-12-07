@@ -225,10 +225,15 @@ body.parent .fab.on{display:inline-flex}
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   var cName=$('#c-name'),cert=$('#cert'),gate=$('#gate'),gName=$('#g-name');
   function fromHex(h){var a=new Uint8Array(h.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return new TextDecoder().decode(a)}
+  var AL='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',TBL=' '+Array.from({length:42},function(_,i){return String.fromCharCode(0x621+i)}).join('')+'0123456789-.';
+  function dec(c){
+    if(c.charAt(0)==='a'){var o='';for(var i=1;i<c.length;i++){var k=AL.indexOf(c.charAt(i));if(k<0||k>=TBL.length)return '';o+=TBL.charAt(k)}return o}
+    if(c.charAt(0)==='x'&&/^x(?:[0-9a-f]{2})+$/.test(c))return fromHex(c.slice(1));
+    if(/^s-(?:[0-9a-f]{2})+$/.test(c))return fromHex(c.slice(2));
+    return '';
+  }
   function readName(){
-    var m=/^#s-((?:[0-9a-f]{2})+)$/.exec(location.hash);
-    if(!m)return '';
-    try{return fromHex(m[1])}catch(e){return ''}
+    try{return dec(location.hash.slice(1)).trim()}catch(e){return ''}
   }
   function render(name){
     cName.textContent=name;
