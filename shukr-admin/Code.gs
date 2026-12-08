@@ -14,6 +14,9 @@
  * الشهادات الذي حددتِه (FOLDER_ID) في درايفك، ويُضاف سطر في ملف «سجل شهادات الشكر»
  * (التاريخ الهجري، اسم الطالبة، رابط الشهادة، رابط الملف). لا يُحفظ رقم الجوال.
  * لا يقبل التطبيق أي طلب بدون كلمة السر.
+ *
+ * الشهادة تُحفظ بالعرض (A4 أفقي). عند تحديث الكود: شغّلي الدالة testPdf_ مرة واحدة من المحرر
+ * ووافقي على الأذونات الجديدة، ثم نشر > إدارة عمليات النشر > تعديل > إصدار جديد > نشر.
  */
 
 var ADMIN_CODE = 'غيّري-هذه-الكلمة';
@@ -87,7 +90,7 @@ function esc_(s) {
   });
 }
 
-function makePdf_(student, hijri) {
+function makePdfPortrait_(student, hijri) {
   var P = '<p style="margin:10px 0;font-size:17px;line-height:1.9">';
   var html =
     '<html><head><meta charset="utf-8"></head><body dir="rtl" style="margin:0;font-family:Arial,sans-serif;direction:rtl;text-align:center;color:#3a2347">' +
@@ -113,4 +116,123 @@ function makePdf_(student, hijri) {
     '</div></body></html>';
   var name = 'شهادة_شكر_' + student.replace(/[\\/:*?"<>|]/g, '') + '_' + Utilities.formatDate(new Date(), 'Asia/Riyadh', 'yyyy-MM-dd') + '.pdf';
   return Utilities.newBlob(html, 'text/html', 'f.html').getAs('application/pdf').setName(name);
+}
+
+var FONT = 'Tajawal';
+var TITLE_FONT = 'Reem Kufi';
+var PLUM = '#5a2a6e';
+var GOLD = '#c79d45';
+var INK = '#3a2347';
+
+function rtl_(par, align) {
+  par.setLeftToRight(false).setAlignment(align || DocumentApp.HorizontalAlignment.CENTER);
+  return par;
+}
+
+function cellText_(cell, text, o) {
+  cell.setText(text);
+  rtl_(cell.getChild(0).asParagraph(), o.align).setSpacingBefore(0).setSpacingAfter(0);
+  cell.editAsText().setFontFamily(o.font || FONT).setFontSize(o.size || 13)
+    .setBold(!!o.bold).setForegroundColor(o.color || INK);
+  if (o.bg) cell.setBackgroundColor(o.bg);
+  cell.setPaddingTop(o.pad || 4).setPaddingBottom(o.pad || 4);
+}
+
+function para_(body, text, o) {
+  var p = body.appendParagraph(text);
+  rtl_(p, o.align);
+  p.setSpacingBefore(o.sb || 0).setSpacingAfter(o.sa || 0).setLineSpacing(o.ls || 1.15);
+  p.editAsText().setFontFamily(FONT).setFontSize(o.size || 13)
+    .setBold(!!o.bold).setForegroundColor(o.color || INK);
+  return p;
+}
+
+function box_(body, text, o) {
+  var t = body.appendTable([[text]]);
+  t.setBorderColor(o.border || GOLD).setBorderWidth(o.bw || 1.5);
+  cellText_(t.getCell(0, 0), text, o);
+  return t;
+}
+
+function spacer_(body, size) {
+  para_(body, '', { size: size || 4 });
+}
+
+function makePdf_(student, hijri) {
+  try {
+    return makePdfLandscape_(student, hijri);
+  } catch (err) {
+    return makePdfPortrait_(student, hijri);
+  }
+}
+
+// الشهادة بالعرض (A4 أفقي) عبر مستند Google مؤقت يُحوَّل إلى PDF ثم يُحذف
+function makePdfLandscape_(student, hijri) {
+  var doc = DocumentApp.create('tmp-shukr');
+  var id = doc.getId();
+  var blob;
+  try {
+    var body = doc.getBody();
+    body.setPageWidth(842).setPageHeight(595);
+    body.setMarginTop(22).setMarginBottom(18).setMarginLeft(36).setMarginRight(36);
+    body.clear();
+    var first = body.getChild(0).asParagraph();
+    first.editAsText().setFontSize(2);
+
+    var h = body.insertTable(0, [['', '', 'المملكة العربية السعودية']]);
+    h.setBorderWidth(0);
+    cellText_(h.getCell(0, 0), '', {});
+    cellText_(h.getCell(0, 2), 'المملكة العربية السعودية', { size: 12, bold: true });
+    h.getCell(0, 0).setWidth(260);
+    h.getCell(0, 1).setWidth(262);
+    h.getCell(0, 2).setWidth(260);
+    try {
+      var logo = UrlFetchApp.fetch(LOGO_URL).getBlob();
+      var lp = h.getCell(0, 1).getChild(0).asParagraph();
+      lp.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+      lp.appendInlineImage(logo).setWidth(112).setHeight(66);
+    } catch (e) { /* بدون شعار إذا تعذر التحميل */ }
+
+    para_(body, 'ابتدائية الأبناء الخامسة للطفولة المبكرة', { size: 16, bold: true, color: PLUM, sb: 2, sa: 4 });
+    box_(body, 'شهادة شكر وتقدير', { bg: PLUM, color: '#f3de9c', size: 26, bold: true, font: TITLE_FONT, border: GOLD, bw: 3, pad: 4 });
+    spacer_(body, 5);
+    box_(body, 'إلى ولي/ـة أمر الطالبة: ' + student, { bg: '#f7ecfb', color: PLUM, size: 17, bold: true, font: TITLE_FONT, pad: 3 });
+    spacer_(body, 6);
+
+    var t1 = 'تتقدم إدارة المدرسة بخالص الشكر وعظيم التقدير لكم؛ تقديرًا لحرصكم واهتمامكم ومتابعتكم المستمرة لابنتكم، وما أظهرتموه من وعي بأهمية الانتظام الدراسي، وحرص على تعزيز قيمة الانضباط المدرسي، مما أسهم في عدم تكرار غيابها وانتظامها في الحضور عبر منصة مدرستي.';
+    var p1 = para_(body, t1, { size: 13, ls: 1.2, sa: 4 });
+    var key = 'تعزيز قيمة الانضباط المدرسي';
+    var k = t1.indexOf(key);
+    if (k > -1) p1.editAsText().setBold(k, k + key.length - 1, true).setForegroundColor(k, k + key.length - 1, PLUM);
+
+    para_(body, 'إن اهتمامكم ومتابعتكم دليل على وعيكم بمسؤوليتكم التربوية، وحرصكم الصادق على مستقبل ابنتكم التعليمي.', { size: 13, bold: true, sa: 5 });
+    box_(body, 'شكرًا لكم، فخلف كل طالبة منضبطة أسرة واعية تؤمن بأن التعليم مسؤولية، وأن الحضور أول خطوات النجاح.', { bg: '#efe2f6', color: '#3a1750', size: 14, bold: true, border: '#d6bde3', pad: 5 });
+    spacer_(body, 5);
+    para_(body, 'نسأل الله أن يبارك في جهودكم، وأن يجعل حرصكم واهتمامكم في ميزان حسناتكم، وأن يقر أعينكم بصلاح أبنائكم وتوفيقهم.', { size: 13, sa: 3 });
+    para_(body, 'مع خالص الشكر والتقدير.', { size: 13, bold: true, sa: 6 });
+
+    var sg = body.appendTable([
+      ['مديرة المدرسة', 'وكيلة الشؤون الطلابية'],
+      ['نورة آل عازب', 'لطيفة الشهري']
+    ]);
+    sg.setBorderWidth(0);
+    for (var c = 0; c < 2; c++) {
+      cellText_(sg.getCell(0, c), sg.getCell(0, c).getText(), { size: 13, bold: true, color: '#3a1750' });
+      cellText_(sg.getCell(1, c), sg.getCell(1, c).getText(), { size: 17, bold: true, font: TITLE_FONT, color: PLUM });
+    }
+    para_(body, 'التاريخ: ' + hijri, { size: 11, color: '#5b4668', sb: 4 });
+
+    doc.saveAndClose();
+    var name = 'شهادة_شكر_' + student.replace(/[\\/:*?"<>|]/g, '') + '_' + Utilities.formatDate(new Date(), 'Asia/Riyadh', 'yyyy-MM-dd') + '.pdf';
+    blob = DriveApp.getFileById(id).getAs('application/pdf').setName(name);
+  } finally {
+    try { DriveApp.getFileById(id).setTrashed(true); } catch (x) {}
+  }
+  return blob;
+}
+
+// شغّليها مرة واحدة من المحرر: تطلب الأذونات وتحفظ شهادة تجريبية في مجلدك
+function testPdf_() {
+  var pdf = makePdf_('طالبة تجربة', '١ رجب ١٤٤٨');
+  folder_().createFile(pdf);
 }
