@@ -154,7 +154,7 @@ input.ltr{direction:ltr;text-align:right}
       var n=clean(f1.i.value),ph=normPhone(f2.i.value);
       item.n=f1.i.value;item.p=f2.i.value;persist();
       var l=n?linkFor(n):'';
-      var msg='شهادة شكر وتقدير لكم من ابتدائية الأبناء الخامسة للطفولة المبكرة. تفضلوا بفتح الرابط:\n'+l;
+      var msg='شهادة شكر وتقدير لكم من ابتدائية الأبناء الخامسة للطفولة المبكرة. تفضلوا بفتح الرابط:\n'+l+'\n\nوكيلة الشؤون الطلابية\nلطيفة الشهري';
       wa.href=n?('https://wa.me/'+(phoneOk(ph)?ph:'')+'?text='+encodeURIComponent(msg)):'#';
       op.href=n?l:'#';
       if(n&&f2.i.value&&!phoneOk(ph)){stat.className='stat err';stat.textContent='رقم الجوال غير مكتمل. اكتبيه هكذا: 05xxxxxxxx. إن تركتِه فسيفتح الواتساب لتختاري الجهة بنفسك.'}
