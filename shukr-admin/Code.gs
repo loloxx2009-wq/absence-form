@@ -196,7 +196,7 @@ function makePdfLandscape_(student, hijri) {
     para_(body, 'ابتدائية الأبناء الخامسة للطفولة المبكرة', { size: 15, bold: true, color: PLUM, sb: 0, sa: 3 });
     box_(body, 'شهادة شكر وتقدير', { bg: PLUM, color: '#f3de9c', size: 24, bold: true, font: TITLE_FONT, border: GOLD, bw: 3, pad: 2 });
     spacer_(body, 2);
-    box_(body, 'إلى ولي/ـة أمر الطالبة: ' + student, { bg: '#f7ecfb', color: PLUM, size: 16, bold: true, font: TITLE_FONT, pad: 2 });
+    box_(body, 'إلى ولي/ـة أمر الطالبة: ' + student, { bg: '#f7ecfb', color: PLUM, size: 17, bold: true, pad: 3 });
     spacer_(body, 3);
 
     var t1 = 'تتقدم إدارة المدرسة بخالص الشكر وعظيم التقدير لكم؛ تقديرًا لحرصكم واهتمامكم ومتابعتكم المستمرة لابنتكم، وما أظهرتموه من وعي بأهمية الانتظام الدراسي، وحرص على تعزيز قيمة الانضباط المدرسي، مما أسهم في عدم تكرار غيابها وانتظامها في الحضور عبر منصة مدرستي.';
@@ -218,7 +218,7 @@ function makePdfLandscape_(student, hijri) {
     sg.setBorderWidth(0);
     for (var c = 0; c < 2; c++) {
       cellText_(sg.getCell(0, c), sg.getCell(0, c).getText(), { size: 13, bold: true, color: '#3a1750' });
-      cellText_(sg.getCell(1, c), sg.getCell(1, c).getText(), { size: 16, bold: true, font: TITLE_FONT, color: PLUM });
+      cellText_(sg.getCell(1, c), sg.getCell(1, c).getText(), { size: 16, bold: true, color: PLUM });
     }
     para_(body, 'التاريخ: ' + hijri, { size: 10, color: '#5b4668', sb: 0 });
 
