@@ -34,11 +34,9 @@ html,body{margin:0;background:#cfdde2;font-family:'Cairo','Tajawal','Segoe UI','
 #pad{display:block;width:100%;height:220px;border:2px dashed #7a8e99;border-radius:14px;background:#fbfdfd;touch-action:none;cursor:crosshair}
 .bt{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .bt button{flex:1 1 150px;font:inherit;font-weight:800;font-size:16px;padding:13px 16px;border-radius:12px;border:0;cursor:pointer}
-#dl{color:#fff;background:linear-gradient(160deg,#5aa0b0,#2b6676 55%,#1b4553)}
-#dl:disabled{opacity:.45;cursor:not-allowed}
+#sh:disabled{opacity:.45;cursor:not-allowed}
 #cl{color:#1b4553;background:#e3edf0}
-#sh{color:#fff;background:linear-gradient(160deg,#4a9a8a,#2a6b5e);flex-basis:100%}
-#pr{color:#1b4553;background:transparent;border:1.5px solid #9fb3bf!important;font-weight:700;flex-basis:100%}
+#sh{color:#fff;background:linear-gradient(160deg,#5aa0b0,#2b6676 55%,#1b4553);flex:2 1 220px}
 #msg{margin-top:10px;font-size:14px;color:#a33;min-height:20px}
 @media print{@page{size:A4 landscape;margin:0}html,body{background:#fff}#panel{display:none}#wrap{margin:0!important;width:1123px!important;height:794px!important}#wrap .pg{transform:none!important;box-shadow:none}}
 </style></head>
@@ -46,28 +44,27 @@ html,body{margin:0;background:#cfdde2;font-family:'Cairo','Tajawal','Segoe UI','
 <div class="ti">جدول نهاية الفترة الدراسية الأولى (الفصل الدراسي الأول - الدور الأول) لعام ١٤٤٨هـ</div><div class="tb"><div class="g"><div class="h">اليوم</div><div class="h">التاريخ</div><div class="h">الصف الأول والثاني</div><div class="h">الصف الثالث</div><div class="h">الصف الرابع</div><div class="h">الصف الخامس</div><div class="h">الصف السادس</div></div><div class="g"><div class="c d">الخميس</div><div class="c t">٢٢&#x200F;/&#x200F;٧&#x200F;/&#x200F;١٤٤٨هـ</div><div class="c ">لغتي</div><div class="c ">لغة إنجليزية</div><div class="c ">لغة إنجليزية</div><div class="c ">لغة إنجليزية</div><div class="c k">لغة إنجليزية مركزي</div></div><div class="g"><div class="c d">الأحد</div><div class="c t">٢٥&#x200F;/&#x200F;٧&#x200F;/&#x200F;١٤٤٨هـ</div><div class="c ">رياضيات</div><div class="c k">رياضيات مركزي</div><div class="c ">رياضيات</div><div class="c ">رياضيات</div><div class="c k">رياضيات مركزي</div></div><div class="g"><div class="c d">الاثنين</div><div class="c t">٢٦&#x200F;/&#x200F;٧&#x200F;/&#x200F;١٤٤٨هـ</div><div class="c e"></div><div class="c k">لغة عربية مركزي</div><div class="c k">لغة عربية مركزي</div><div class="c k">لغة عربية مركزي</div><div class="c k">لغة عربية مركزي</div></div><div class="g"><div class="c d">الثلاثاء</div><div class="c t">٢٧&#x200F;/&#x200F;٧&#x200F;/&#x200F;١٤٤٨هـ</div><div class="c e"></div><div class="c ">علوم</div><div class="c ">علوم</div><div class="c ">علوم</div><div class="c k">علوم مركزي</div></div></div><div class="bn">الاختبارات هذه الفترة عن بعد عبر منصة مدرستي</div>
 <div class="cd"><b>ولي أمر الطالبة ........................................ المكرم</b><ul><li>عليك مساندة المدرسة في الاهتمام بالعملية التعليمية، وحث الطالبة على المراجعة والمذاكرة الجادة خلال فترة الاختبارات.</li><li>التأكد من سلامة الجهاز واتصال الإنترنت، ودخول الطالبة إلى منصة مدرستي قبل موعد كل اختبار بوقت كافٍ.</li><li>أن تؤدي الطالبة الاختبار بنفسها في مكان هادئ، دون مساعدة من أحد أو استعانة بالكتب والأجهزة الأخرى، مع عدم تصوير الأسئلة أو مشاركتها.</li><li>عند تعذر الدخول أو انقطاع الاتصال أثناء الاختبار، يتم إبلاغ إدارة المدرسة فورًا.</li><li>لا يقبل عذر الغياب إلا بتقرير طبي معتمد، ولا تقبل الأعذار الخطية في فترة الاختبارات.</li><li>ستظهر نتائج الطالبات للفصل الدراسي الأول على نظام نور من حساب ولي الأمر أو من بوابة التعليم.</li></ul></div>
 <div class="sg"><div>وكيلة الشؤون الطلابية<br/>لطيفة الشهري</div><div class="gp"><div>مديرة المدرسة<br/>نورة آل عازب</div><div class="bx"><span id="hint">التوقيع</span><img id="sigimg" alt="" style="display:none"/></div></div></div></div></div>
-<div id="panel"><h2>اعتماد مديرة المدرسة</h2><p>وقّعي بإصبعك (أو بالفأرة) داخل المربع، وسيظهر توقيعك في الجدول مباشرة. بعد ذلك اضغطي «تنزيل PDF موقّع». الجدول ثابت ولا يمكن تعديله من هذه الصفحة.</p>
+<div id="panel"><h2>اعتماد مديرة المدرسة</h2><p>وقّعي بإصبعك (أو بالفأرة) داخل المربع، وسيظهر توقيعك في الجدول مباشرة. بعد ذلك اضغطي «مشاركة وحفظ الملف». الجدول ثابت ولا يمكن تعديله من هذه الصفحة.</p>
 <canvas id="pad"></canvas>
-<div class="bt"><button id="dl" disabled>تنزيل PDF موقّع</button><button id="cl">مسح التوقيع</button><button id="sh" style="display:none">مشاركة وحفظ الملف</button><button id="pr">طباعة / حفظ PDF (بديل)</button></div><div id="msg"></div></div>
+<div class="bt"><button id="sh" disabled>مشاركة وحفظ الملف</button><button id="cl">مسح التوقيع</button></div><div id="msg"></div></div>
 <script>
 (function(){
 var W=1123,H=794,pg=document.getElementById('page'),wrap=document.getElementById('wrap');
 function fit(){var s=Math.min(1,(window.innerWidth-16)/W);pg.style.transform='scale('+s+')';wrap.style.width=W*s+'px';wrap.style.height=H*s+'px';}
 fit();window.addEventListener('resize',fit);
-var pad=document.getElementById('pad'),ctx,drawing=false,last=null,signed=false,strokes=[],cur=null;
+var pad=document.getElementById('pad'),ctx,drawing=false,last=null,signed=false,strokes=[],cur=null,tmr=0,token=0,ready=null;
 function stroke1(c,st){if(!st.length)return;if(st.length===1){c.beginPath();c.arc(st[0].x,st[0].y,1.3,0,7);c.fill();return;}c.beginPath();c.moveTo(st[0].x,st[0].y);for(var i=1;i<st.length;i++){var m={x:(st[i-1].x+st[i].x)/2,y:(st[i-1].y+st[i].y)/2};c.quadraticCurveTo(st[i-1].x,st[i-1].y,m.x,m.y);}c.lineTo(st[st.length-1].x,st[st.length-1].y);c.stroke();}
 function size(){var r=pad.getBoundingClientRect(),d=window.devicePixelRatio||1;pad.width=Math.round(r.width*d);pad.height=Math.round(r.height*d);ctx=pad.getContext('2d');ctx.scale(d,d);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14305a';ctx.fillStyle='#14305a';for(var i=0;i<strokes.length;i++)stroke1(ctx,strokes[i]);}
 size();
 function pt(e){var r=pad.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
 function bbox(){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,n=0;for(var i=0;i<strokes.length;i++)for(var j=0;j<strokes[i].length;j++){var q=strokes[i][j];n++;if(q.x<x0)x0=q.x;if(q.x>x1)x1=q.x;if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y;}if(!n)return null;var m=4;return{x:x0-m,y:y0-m,w:Math.max(x1-x0+2*m,8),h:Math.max(y1-y0+2*m,8)};}
 function sigSvg(){var bb=bbox();if(!bb)return '';var d='';for(var i=0;i<strokes.length;i++){var st=strokes[i];if(!st.length)continue;d+='M'+st[0].x.toFixed(1)+' '+st[0].y.toFixed(1);if(st.length===1)d+='l0.1 0.1';for(var j=1;j<st.length;j++)d+='L'+st[j].x.toFixed(1)+' '+st[j].y.toFixed(1);}return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+bb.x.toFixed(1)+' '+bb.y.toFixed(1)+' '+bb.w.toFixed(1)+' '+bb.h.toFixed(1)+'"><path d="'+d+'" fill="none" stroke="#14305a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
-function show(){var img=document.getElementById('sigimg');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sigSvg());img.style.display='block';document.getElementById('hint').style.display='none';document.getElementById('dl').disabled=false;}
+function show(){var img=document.getElementById('sigimg');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sigSvg());img.style.display='block';document.getElementById('hint').style.display='none';clearTimeout(tmr);tmr=setTimeout(prepare,500);}
 pad.addEventListener('pointerdown',function(e){e.preventDefault();pad.setPointerCapture(e.pointerId);drawing=true;last=pt(e);cur=[last];strokes.push(cur);ctx.beginPath();ctx.arc(last.x,last.y,1.3,0,7);ctx.fillStyle='#14305a';ctx.fill();signed=true;});
 pad.addEventListener('pointermove',function(e){if(!drawing)return;e.preventDefault();var p=pt(e),m={x:(last.x+p.x)/2,y:(last.y+p.y)/2};cur.push(p);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.quadraticCurveTo(last.x,last.y,m.x,m.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});
 function end(e){if(!drawing)return;drawing=false;show();}
 pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
-document.getElementById('cl').onclick=function(){ctx.clearRect(0,0,pad.width,pad.height);strokes=[];cur=null;signed=false;var img=document.getElementById('sigimg');img.removeAttribute('src');img.style.display='none';document.getElementById('hint').style.display='flex';document.getElementById('dl').disabled=true;document.getElementById('msg').textContent='';};
-document.getElementById('pr').onclick=function(){window.print();};
+document.getElementById('cl').onclick=function(){ctx.clearRect(0,0,pad.width,pad.height);strokes=[];cur=null;signed=false;var img=document.getElementById('sigimg');img.removeAttribute('src');img.style.display='none';document.getElementById('hint').style.display='flex';token++;ready=null;clearTimeout(tmr);document.getElementById('sh').disabled=true;document.getElementById('msg').textContent='';};
 function makePdf(jpg,w,h){
  var enc=new TextEncoder(),parts=[],pos=0,off=[];
  function push(x){var b=typeof x==='string'?enc.encode(x):x;parts.push(b);pos+=b.length;}
@@ -110,12 +107,12 @@ function render(cb,err){
  im.onerror=fb;
  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
-document.getElementById('dl').onclick=function(){
- var m=document.getElementById('msg');m.style.color='#46606b';m.textContent='جارٍ تجهيز الملف...';
- render(function(a,w,h){var blob=makePdf(a,w,h),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='جدول اختبارات الفترة الأولى 1448هـ - موقّع.pdf';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);m.textContent='تم تجهيز الملف. إن لم تجديه، اضغطي «مشاركة وحفظ الملف» لإرساله أو حفظه.';
-  try{var f=new File([blob],'جدول اختبارات الفترة الأولى 1448هـ - موقّع.pdf',{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){var sb=document.getElementById('sh');sb.style.display='block';sb.onclick=function(){navigator.share({files:[f],title:'جدول اختبارات الفترة الأولى 1448هـ - موقّع'}).catch(function(){});};}}catch(e){}
-  },
- function(){m.style.color='#a33';m.textContent='تعذّر تجهيز الملف من هذا المتصفح. استخدمي زر «طباعة / حفظ PDF» بدلًا منه.';});
-};
+var NAME='جدول اختبارات الفترة الأولى 1448هـ - موقّع.pdf';
+function prepare(){var t=++token,m=document.getElementById('msg'),sb=document.getElementById('sh');ready=null;sb.disabled=true;m.style.color='#46606b';m.textContent='جارٍ تجهيز الملف...';
+ render(function(a,w,h){if(t!==token)return;var blob=makePdf(a,w,h);try{ready=new File([blob],NAME,{type:'application/pdf'});}catch(e){ready=blob;}sb.disabled=false;m.textContent='الملف جاهز. اضغطي «مشاركة وحفظ الملف».';},
+ function(){if(t!==token)return;m.style.color='#a33';m.textContent='تعذّر تجهيز الملف. اضغطي «مسح التوقيع» وحاولي مرة أخرى.';});}
+document.getElementById('sh').onclick=function(){if(!ready)return;var f=ready;
+ if(navigator.canShare&&f.name&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'جدول اختبارات الفترة الأولى 1448هـ - موقّع'}).catch(function(){});}
+ else{var u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=NAME;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);}};
 })();
 </script></body></html>
