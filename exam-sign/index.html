@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="جدول اختبارات الفترة الدراسية الأولى 1448هـ - للاعتماد والتوقيع"><meta property="og:type" content="website"><meta property="og:title" content="جدول اختبارات الفترة الأولى 1448هـ - للاعتماد"><meta property="og:description" content="اطلعي على الجدول ثم وقّعي بإصبعك لاعتماده."><meta property="og:image" content="https://loloxx2009-wq.github.io/absence-form/exam-sign/preview.png"><meta name="theme-color" content="#2b6676">
 <title>جدول اختبارات نهاية الفترة الدراسية الأولى 1448هـ</title>
 <style id="pcss">
 .pg{width:1123px;height:794px;box-sizing:border-box;padding:16px 44px 14px;direction:rtl;position:relative;overflow:hidden;font-family:'Cairo','Tajawal','Segoe UI','Tahoma','Noto Naskh Arabic',Arial,sans-serif;color:#17323b;background:radial-gradient(900px 480px at 85% -8%,#c6e3e6,rgba(198,227,230,0) 62%),linear-gradient(160deg,#f1f7f8,#d8e6ea)}
@@ -37,6 +37,7 @@ html,body{margin:0;background:#cfdde2;font-family:'Cairo','Tajawal','Segoe UI','
 #dl{color:#fff;background:linear-gradient(160deg,#5aa0b0,#2b6676 55%,#1b4553)}
 #dl:disabled{opacity:.45;cursor:not-allowed}
 #cl{color:#1b4553;background:#e3edf0}
+#sh{color:#fff;background:linear-gradient(160deg,#4a9a8a,#2a6b5e);flex-basis:100%}
 #pr{color:#1b4553;background:transparent;border:1.5px solid #9fb3bf!important;font-weight:700;flex-basis:100%}
 #msg{margin-top:10px;font-size:14px;color:#a33;min-height:20px}
 @media print{@page{size:A4 landscape;margin:0}html,body{background:#fff}#panel{display:none}#wrap{margin:0!important;width:1123px!important;height:794px!important}#wrap .pg{transform:none!important;box-shadow:none}}
@@ -47,7 +48,7 @@ html,body{margin:0;background:#cfdde2;font-family:'Cairo','Tajawal','Segoe UI','
 <div class="sg"><div>وكيلة الشؤون الطلابية<br/>لطيفة الشهري</div><div class="gp"><div>مديرة المدرسة<br/>نورة آل عازب</div><div class="bx"><span id="hint">التوقيع</span><img id="sigimg" alt="" style="display:none"/></div></div></div></div></div>
 <div id="panel"><h2>اعتماد مديرة المدرسة</h2><p>وقّعي بإصبعك (أو بالفأرة) داخل المربع، وسيظهر توقيعك في الجدول مباشرة. بعد ذلك اضغطي «تنزيل PDF موقّع». الجدول ثابت ولا يمكن تعديله من هذه الصفحة.</p>
 <canvas id="pad"></canvas>
-<div class="bt"><button id="dl" disabled>تنزيل PDF موقّع</button><button id="cl">مسح التوقيع</button><button id="pr">طباعة / حفظ PDF (بديل)</button></div><div id="msg"></div></div>
+<div class="bt"><button id="dl" disabled>تنزيل PDF موقّع</button><button id="cl">مسح التوقيع</button><button id="sh" style="display:none">مشاركة الملف / حفظه في الملفات أو Drive</button><button id="pr">طباعة / حفظ PDF (بديل)</button></div><div id="msg"></div></div>
 <script>
 (function(){
 var W=1123,H=794,pg=document.getElementById('page'),wrap=document.getElementById('wrap');
@@ -97,7 +98,9 @@ function render(cb,err){
 }
 document.getElementById('dl').onclick=function(){
  var m=document.getElementById('msg');m.style.color='#46606b';m.textContent='جارٍ تجهيز الملف...';
- render(function(a,w,h){var blob=makePdf(a,w,h),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='جدول اختبارات الفترة الأولى 1448هـ - موقّع.pdf';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);m.textContent='تم تنزيل الملف.';},
+ render(function(a,w,h){var blob=makePdf(a,w,h),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='جدول اختبارات الفترة الأولى 1448هـ - موقّع.pdf';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);m.textContent='تم تجهيز الملف. إن لم تجديه، اضغطي «مشاركة الملف» لإرساله أو حفظه.';
+  try{var f=new File([blob],'جدول اختبارات الفترة الأولى 1448هـ - موقّع.pdf',{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){var sb=document.getElementById('sh');sb.style.display='block';sb.onclick=function(){navigator.share({files:[f],title:'جدول اختبارات الفترة الأولى 1448هـ - موقّع'}).catch(function(){});};}}catch(e){}
+  },
  function(){m.style.color='#a33';m.textContent='تعذّر تجهيز الملف من هذا المتصفح. استخدمي زر «طباعة / حفظ PDF» بدلًا منه.';});
 };
 })();
