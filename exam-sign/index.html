@@ -94,7 +94,7 @@ function renderB(cb,err){
   try{toBytes(c,cb);}catch(e){err(e);}};
  im.onerror=err;im.src=TBL;
 }
-function boxRect(){var el=document.querySelector('.bx'),l=0,t=0,e=el;while(e&&e!==pg){l+=e.offsetLeft;t+=e.offsetTop;e=e.offsetParent;}return{l:l,t:t,w:el.offsetWidth,h:el.offsetHeight};}
+function boxRect(){return{l:100,t:704,w:230,h:58};}
 function render(cb,err){
  if(location.hash==='#fb'){how='٣';return renderB(cb,err);}
  var S=2,sc=strokes.length?bbox():null,rc=boxRect(),bw=rc.w*S,bh=rc.h*S,bl=rc.l*S,bt=rc.t*S,css=document.getElementById('pcss').textContent,done=false,dbg=[];
