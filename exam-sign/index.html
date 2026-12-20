@@ -115,7 +115,7 @@ function render(cb,err){
   im.src=mk(inline);}
  attempt(true,'١',function(){attempt(false,'٢',function(){if(done)return;done=true;how='٣ · '+dbg.join(' · ');renderB(cb,err);});});
 }
-var NAME='جدول اختبارات الفترة الأولى 1448هـ - موقّع.pdf';
+var NAME='اختبارات نهاية الفترة الدراسية الأولى للفصل الدراسي الأول لعام 1448 الدور الأول.pdf';
 function prepare(){var t=++token,m=document.getElementById('msg'),sb=document.getElementById('sh');ready=null;sb.disabled=true;m.style.color='#46606b';m.textContent='جارٍ تجهيز الملف...';
  render(function(a,w,h){if(t!==token)return;var blob=makePdf(a,w,h);try{ready=new File([blob],NAME,{type:'application/pdf'});}catch(e){ready=blob;}sb.disabled=false;m.textContent='الملف جاهز. اضغطي «مشاركة وحفظ الملف». (طريقة '+how+')';},
  function(){if(t!==token)return;m.style.color='#a33';m.textContent='تعذّر تجهيز الملف. اضغطي «مسح التوقيع» وحاولي مرة أخرى.';});}
