@@ -53,7 +53,7 @@ html,body{margin:0;background:#cfdde2;font-family:'Cairo','Tajawal','Segoe UI','
 var W=1123,H=794,pg=document.getElementById('page'),wrap=document.getElementById('wrap');
 function fit(){var s=Math.min(1,(window.innerWidth-16)/W);pg.style.transform='scale('+s+')';wrap.style.width=W*s+'px';wrap.style.height=H*s+'px';}
 fit();window.addEventListener('resize',fit);
-var pad=document.getElementById('pad'),ctx,drawing=false,last=null,signed=false,strokes=[],cur=null,tmr=0,token=0,ready=null;
+var pad=document.getElementById('pad'),ctx,drawing=false,last=null,signed=false,strokes=[],cur=null,tmr=0,token=0,ready=null,how='';
 function stroke1(c,st){if(!st.length)return;if(st.length===1){c.beginPath();c.arc(st[0].x,st[0].y,1.3,0,7);c.fill();return;}c.beginPath();c.moveTo(st[0].x,st[0].y);for(var i=1;i<st.length;i++){var m={x:(st[i-1].x+st[i].x)/2,y:(st[i-1].y+st[i].y)/2};c.quadraticCurveTo(st[i-1].x,st[i-1].y,m.x,m.y);}c.lineTo(st[st.length-1].x,st[st.length-1].y);c.stroke();}
 function size(){var r=pad.getBoundingClientRect(),d=window.devicePixelRatio||1;pad.width=Math.round(r.width*d);pad.height=Math.round(r.height*d);ctx=pad.getContext('2d');ctx.scale(d,d);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14305a';ctx.fillStyle='#14305a';for(var i=0;i<strokes.length;i++)stroke1(ctx,strokes[i]);}
 size();
@@ -95,22 +95,24 @@ function renderB(cb,err){
  im.onerror=err;im.src=TBL;
 }
 function render(cb,err){
- if(location.hash==='#fb')return renderB(cb,err);
- var S=2,sc=strokes.length?bbox():null,clone=pg.cloneNode(true);clone.style.transform='none';clone.style.boxShadow='none';clone.removeAttribute('id');var si=clone.querySelector('#sigimg');if(si&&si.parentNode)si.parentNode.removeChild(si);
- var bxr=document.querySelector('.bx').getBoundingClientRect(),pgr=pg.getBoundingClientRect(),ks=pgr.width/W,bw=bxr.width/ks*S,bh=bxr.height/ks*S,bl=(bxr.left-pgr.left)/ks*S,bt=(bxr.top-pgr.top)/ks*S;
- var xml=new XMLSerializer().serializeToString(clone),css=document.getElementById('pcss').textContent;
- var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+css+'</style>'+xml+'</div></foreignObject></svg>';
- var im=new Image(),done=false;
- function fb(){if(done)return;done=true;renderB(cb,err);}
- im.onload=function(){try{var c=document.createElement('canvas');c.width=W*S;c.height=H*S;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
-  setTimeout(function(){try{var c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;var x2=c2.getContext('2d');x2.drawImage(c,0,0);if(sc)paintSig(x2,sc,bl,bt,bw,bh,S);
-   var n=sc?inkAt(x2,bl,bt,bw,bh):1;if(n<15){fb();return;}if(done)return;done=true;toBytes(c2,cb);}catch(e){fb();}},350);}catch(e){fb();}};
- im.onerror=fb;
- im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ if(location.hash==='#fb'){how='٣';return renderB(cb,err);}
+ var S=2,sc=strokes.length?bbox():null,bxr=document.querySelector('.bx').getBoundingClientRect(),pgr=pg.getBoundingClientRect(),ks=pgr.width/W,bw=bxr.width/ks*S,bh=bxr.height/ks*S,bl=(bxr.left-pgr.left)/ks*S,bt=(bxr.top-pgr.top)/ks*S,css=document.getElementById('pcss').textContent,done=false;
+ function mk(inline){var clone=pg.cloneNode(true);clone.style.transform='none';clone.style.boxShadow='none';clone.removeAttribute('id');var si=clone.querySelector('#sigimg');if(si&&si.parentNode)si.parentNode.removeChild(si);
+  if(inline&&sc){var bx=clone.querySelector('.bx');bx.style.position='relative';bx.insertAdjacentHTML('beforeend','<div style="position:absolute;left:6px;top:4px;right:6px;bottom:4px">'+sigSvg().replace('<svg ','<svg width="100%" height="100%" preserveAspectRatio="xMidYMid meet" ')+'</div>');}
+  var xml=new XMLSerializer().serializeToString(clone);
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+css+'</style>'+xml+'</div></foreignObject></svg>');}
+ function fin(c2,code){if(done)return;done=true;how=code;try{toBytes(c2,cb);}catch(e){renderB(cb,err);}}
+ function attempt(inline,code,next){var im=new Image();
+  im.onerror=function(){next();};
+  im.onload=function(){try{var c=document.createElement('canvas');c.width=W*S;c.height=H*S;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+   setTimeout(function(){try{var c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;var x2=c2.getContext('2d');x2.drawImage(c,0,0);if(!inline&&sc)paintSig(x2,sc,bl,bt,bw,bh,S);
+    var n=sc?inkAt(x2,bl,bt,bw,bh):1;if(n<15){next();return;}fin(c2,code);}catch(e){next();}},350);}catch(e){next();}};
+  im.src=mk(inline);}
+ attempt(true,'١',function(){attempt(false,'٢',function(){if(done)return;done=true;how='٣';renderB(cb,err);});});
 }
 var NAME='جدول اختبارات الفترة الأولى 1448هـ - موقّع.pdf';
 function prepare(){var t=++token,m=document.getElementById('msg'),sb=document.getElementById('sh');ready=null;sb.disabled=true;m.style.color='#46606b';m.textContent='جارٍ تجهيز الملف...';
- render(function(a,w,h){if(t!==token)return;var blob=makePdf(a,w,h);try{ready=new File([blob],NAME,{type:'application/pdf'});}catch(e){ready=blob;}sb.disabled=false;m.textContent='الملف جاهز. اضغطي «مشاركة وحفظ الملف».';},
+ render(function(a,w,h){if(t!==token)return;var blob=makePdf(a,w,h);try{ready=new File([blob],NAME,{type:'application/pdf'});}catch(e){ready=blob;}sb.disabled=false;m.textContent='الملف جاهز. اضغطي «مشاركة وحفظ الملف». (طريقة '+how+')';},
  function(){if(t!==token)return;m.style.color='#a33';m.textContent='تعذّر تجهيز الملف. اضغطي «مسح التوقيع» وحاولي مرة أخرى.';});}
 document.getElementById('sh').onclick=function(){if(!ready)return;var f=ready;
  if(navigator.canShare&&f.name&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'جدول اختبارات الفترة الأولى 1448هـ - موقّع'}).catch(function(){});}
