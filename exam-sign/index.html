@@ -94,9 +94,10 @@ function renderB(cb,err){
   try{toBytes(c,cb);}catch(e){err(e);}};
  im.onerror=err;im.src=TBL;
 }
+function boxRect(){var el=document.querySelector('.bx'),l=0,t=0,e=el;while(e&&e!==pg){l+=e.offsetLeft;t+=e.offsetTop;e=e.offsetParent;}return{l:l,t:t,w:el.offsetWidth,h:el.offsetHeight};}
 function render(cb,err){
  if(location.hash==='#fb'){how='٣';return renderB(cb,err);}
- var S=2,sc=strokes.length?bbox():null,bxr=document.querySelector('.bx').getBoundingClientRect(),pgr=pg.getBoundingClientRect(),ks=pgr.width/W,bw=bxr.width/ks*S,bh=bxr.height/ks*S,bl=(bxr.left-pgr.left)/ks*S,bt=(bxr.top-pgr.top)/ks*S,css=document.getElementById('pcss').textContent,done=false,dbg=[];
+ var S=2,sc=strokes.length?bbox():null,rc=boxRect(),bw=rc.w*S,bh=rc.h*S,bl=rc.l*S,bt=rc.t*S,css=document.getElementById('pcss').textContent,done=false,dbg=[];
  function mk(inline){var clone=pg.cloneNode(true);clone.style.transform='none';clone.style.boxShadow='none';clone.removeAttribute('id');var si=clone.querySelector('#sigimg');if(si&&si.parentNode)si.parentNode.removeChild(si);
   if(inline&&sc){var bx=clone.querySelector('.bx');bx.style.position='relative';bx.insertAdjacentHTML('beforeend','<div style="position:absolute;left:6px;top:4px;right:6px;bottom:4px">'+sigSvg().replace('<svg ','<svg width="100%" height="100%" preserveAspectRatio="xMidYMid meet" ')+'</div>');}
   var xml=new XMLSerializer().serializeToString(clone);
@@ -110,7 +111,7 @@ function render(cb,err){
    paint();
    setTimeout(function(){try{paint();
     setTimeout(function(){try{var c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;var x2=c2.getContext('2d');x2.drawImage(c,0,0);var nw=nonwhite(x2,c2.width,c2.height);if(!inline&&sc)paintSig(x2,sc,bl,bt,bw,bh,S);
-     var n=sc?inkAt(x2,bl,bt,bw,bh):1;if(n<15){fail('I'+n+'/W'+nw);return;}fin(c2,code);}catch(e){fail('X2');}},300);}catch(e){fail('X1');}},200);}catch(e){fail('X0');}};
+     var n=sc?inkAt(x2,bl,bt,bw,bh):1;if(n<15){fail('I'+n+'/W'+nw+'/R'+Math.round(bl/S)+','+Math.round(bt/S)+','+Math.round(bw/S)+','+Math.round(bh/S));return;}fin(c2,code);}catch(e){fail('X2');}},300);}catch(e){fail('X1');}},200);}catch(e){fail('X0');}};
   im.src=mk(inline);}
  attempt(true,'١',function(){attempt(false,'٢',function(){if(done)return;done=true;how='٣ · '+dbg.join(' · ');renderB(cb,err);});});
 }
